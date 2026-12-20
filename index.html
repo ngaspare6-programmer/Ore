@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ore">
+<title>Ore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1B3A;--soft:#5D5B78;--line:#DDDEEA;--campo:#F1F2F8;--normale:#189A8B;--errore:#B3261E;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #3A338F;outline-offset:2px}
+main{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom))}
+
+.data{display:flex;align-items:center;margin:0 -10px}
+.data>button{width:44px;height:48px;font-size:28px;line-height:1;flex:none}
+.data .scegli{flex:1;position:relative;text-align:center;min-height:48px;display:grid;place-content:center}
+.data h1{font-size:21px;font-weight:800;line-height:1.2}
+.data small{font-size:13px;color:var(--soft)}
+.data input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.data .scegli:focus-within{outline:3px solid #3A338F;border-radius:8px}
+.oggi{display:block;margin:0 auto;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+
+.turno{margin-top:16px}
+.testa{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.testa h2{font-size:15px;font-weight:700}
+.link{min-height:44px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.testa .link{color:var(--soft);font-weight:600;font-size:14px}
+.box{border:1.5px solid var(--ink)}
+.riga{display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:0 6px 0 14px;border-bottom:1px solid var(--line)}
+.riga:last-child{border:0}
+.riga small{display:block;font-size:13px;color:var(--soft)}
+/* Quello che si vede è il tasto; sopra, trasparente, c'è il campo vero del telefono che apre la rotella */
+.ora{display:grid;place-items:center;min-width:104px;height:44px;padding:0 12px;border-radius:8px;background:var(--campo);font:600 24px var(--mono)}
+.ora.vuoto{font:700 16px Figtree,system-ui,sans-serif;color:#fff;background:var(--ink)}
+.ora input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.ora:focus-within{outline:3px solid #3A338F;outline-offset:2px}
+.riga{position:relative}
+.pausa{padding-right:0}
+.pausa .ora{position:relative;min-width:80px;padding:0 6px;font-size:20px}
+.pausa .ora.vuoto{font-size:16px}
+.pausa .via{width:44px;height:48px;font-size:22px;color:var(--soft)}
+.pausa .due{display:flex;align-items:center;gap:6px}
+.riga.link{width:100%;text-align:left;padding-left:14px;justify-content:flex-start}
+.avviso{color:var(--errore);font-size:14px;font-weight:600;margin-top:8px}
+
+.tot{margin-top:22px}
+.tot p{font-size:14px;color:var(--soft)}
+.tot strong{display:block;font:600 44px/1.15 var(--mono);letter-spacing:-.03em}
+.voce{display:flex;justify-content:space-between;align-items:center;min-height:42px;border-bottom:1px dashed #B9BBD0}
+.voce i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px}
+.voce b{font:600 17px var(--mono);white-space:nowrap}
+.nota{font-size:14px;color:var(--soft);margin-top:10px}
+.salva{width:100%;height:54px;margin-top:22px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
+.salva:disabled{background:var(--campo);color:var(--soft);cursor:default}
+.togli{display:block;margin:8px auto 0;color:var(--errore)}
+
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:480px;margin:0 auto;display:flex}
+nav button{flex:1;height:60px;font-size:14px;font-weight:600;color:var(--soft)}
+nav button[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--ink)}
+.periodo{display:block;margin:0 auto}
+.scelta{border:1.5px solid var(--ink);margin-top:14px}
+.ora.giorno-scelto{font:700 16px Figtree,system-ui,sans-serif;white-space:nowrap}
+.ore-tacche{position:relative;height:18px;font-size:12px;color:var(--soft)}
+.ore-tacche span{position:absolute;transform:translateX(-50%)}
+.striscia{display:grid;grid-template-columns:52px 1fr 62px;gap:8px;align-items:center;width:100%;text-align:left;font-size:14px}
+button.striscia{height:30px}
+.striscia .g{color:var(--soft)}
+.striscia.piena .g{color:var(--ink);font-weight:600}
+.striscia.adesso .g{text-decoration:underline;text-underline-offset:3px}
+.striscia b{font:600 14px var(--mono);letter-spacing:-.03em;text-align:right;white-space:nowrap}
+.nastro{position:relative;height:16px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,#E9EAF3 0 calc(12.5% - 1px),#fff calc(12.5% - 1px) 12.5%)}
+.nastro i{position:absolute;top:0;bottom:0}
+#strisce{margin-top:18px}
+.imp h1{font-size:21px;font-weight:800;min-height:48px;display:grid;place-content:center;text-align:center}
+.imp h2{font-size:17px;font-weight:700;margin:30px 0 8px}
+.imp>.nota,.imp div>.nota{margin:8px 0}
+.magg{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.magg:last-child{border:0}
+.magg i{width:14px;height:14px;border-radius:3px;flex:none}
+.magg span{flex:1;font-weight:600;overflow-wrap:anywhere}
+.magg small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.magg b{font:600 17px var(--mono);white-space:nowrap}
+.due-scelte{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink)}
+.due-scelte button{min-height:48px;font-weight:600;font-size:15px;padding:4px}
+[aria-pressed=true]{background:var(--ink)!important;color:#fff}
+.testo{width:100%;min-width:0;height:44px;border:0;border-radius:8px;background:var(--campo);padding:0 12px;font-size:16px;font-weight:600}
+.riga label{white-space:nowrap;margin-right:12px}
+.num{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.num .testo{width:58px;text-align:center;font:600 18px var(--mono);color:var(--ink);padding:0}
+.giorni{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.giorni button{height:46px;border-radius:8px;background:var(--campo);font-weight:600;font-size:14px}
+.giorni .fest{grid-column:1/-1}
+details summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;cursor:pointer;list-style:none;margin-top:22px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"Apri";font-size:15px;text-decoration:underline;text-underline-offset:3px}
+details[open] summary::after{content:"Chiudi"}
+.spunta{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-bottom:1px solid var(--line)}
+.spunta:last-child{border:0}
+.spunta input{width:20px;height:20px;accent-color:var(--ink)}
+.spunta small{margin-left:auto;color:var(--soft);font-size:14px}
+.spunta .link{margin-left:auto}
+.aggiungi-data{position:relative;display:inline-flex;align-items:center}
+.aggiungi-data input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+.ingresso{padding-top:12vh}
+.ingresso h1{font-size:34px;font-weight:800}
+.ingresso>p{color:var(--soft);margin:6px 0 24px}
+.ingresso label{display:block;font-weight:600;margin:16px 0 6px}
+.ingresso .testo{height:52px}
+.stato{font-size:14px;color:var(--soft);text-align:center;margin-top:16px}
+.stato .link{color:var(--ink);display:block;margin:0 auto}
+
+dialog{margin:auto;width:min(340px,calc(100vw - 36px));border:0;border-radius:14px;padding:22px;color:var(--ink)}
+dialog::backdrop{background:rgba(29,27,58,.5)}
+dialog p{font-weight:600;margin-bottom:18px}
+dialog div{display:flex;gap:10px}
+dialog button{flex:1;min-height:48px;border-radius:8px;background:var(--campo);font-weight:700}
+dialog .si{background:var(--errore);color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <form id="p-ingresso" class="ingresso" hidden>
+    <h1>Ore</h1><p>Scrivi la password per ritrovare i tuoi orari.</p>
+    <!-- Nascosto: serve solo al telefono per salvare la password insieme a un nome --><input id="in-email" name="username" type="text" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0">
+    <label for="in-pw">Password</label><input class="testo" id="in-pw" name="password" type="password" autocomplete="current-password" required>
+    <p class="avviso" id="in-avviso" role="alert"></p>
+    <button class="salva" id="in-entra">Entra</button>
+    <button type="button" class="link" id="in-dopo" style="display:block;margin:8px auto 0">Non adesso</button>
+  </form>
+  <section id="p-giorno">
+    <div class="data">
+      <button id="prima" aria-label="Giorno prima">‹</button>
+      <div class="scegli"><h1 id="titolo"></h1><small id="anno"></small><input type="date" id="data" aria-label="Scegli il giorno"></div>
+      <button id="dopo" aria-label="Giorno dopo">›</button>
+    </div>
+    <button class="oggi" id="oggi">Torna a oggi</button>
+    <div id="turni"></div>
+    <button class="link" id="altro">Aggiungi un altro turno</button>
+    <div class="tot"><p>Totale del giorno</p><strong id="totale"></strong><div id="voci"></div><p class="nota" id="nota"></p></div>
+    <p class="avviso" id="avviso" role="alert"></p>
+    <button class="salva" id="salva"></button>
+    <button class="link togli" id="togli">Togli questo giorno</button>
+    <div class="stato" data-stato aria-live="polite"></div>
+  </section>
+  <section id="p-riepilogo" hidden>
+    <div class="data">
+      <button id="mese-prima" aria-label="Mese prima">‹</button>
+      <div class="scegli"><h1 id="r-titolo"></h1></div>
+      <button id="mese-dopo" aria-label="Mese dopo">›</button>
+    </div>
+    <button class="link periodo" id="r-cambia"></button>
+    <div class="scelta" id="r-scelta" hidden></div>
+    <p class="avviso" id="r-avviso" role="alert"></p>
+    <div class="tot"><p id="r-cosa"></p><strong id="r-totale"></strong><div id="r-voci"></div><p class="nota" id="r-nota"></p></div>
+    <div id="strisce"></div>
+  </section>
+  <section id="p-impostazioni" class="imp" hidden>
+    <div id="i-elenco">
+      <h1>Impostazioni</h1>
+      <p class="avviso" id="i-avviso" role="alert"></p>
+      <h2 style="margin-top:8px">Maggiorazioni</h2>
+      <div class="box" id="i-magg"></div>
+      <button class="link" id="i-nuova">Aggiungi una maggiorazione</button>
+      <h2>Se due cadono insieme</h2>
+      <div class="due-scelte" id="i-insieme"><button data-v="alta">Vale la più alta</button><button data-v="somma">Si sommano</button></div>
+      <p class="nota" id="i-manca"></p>
+      <h2>Straordinario</h2>
+      <div class="box" id="i-str"></div>
+      <p class="nota">Lascia vuoto quello che non vale per te.</p>
+      <h2>Pausa</h2>
+      <div class="due-scelte" id="i-pausa"><button data-v="no">Non pagata</button><button data-v="si">Pagata</button></div>
+      <details><summary>Giorni festivi</summary><div class="box" id="i-fest"></div><span class="aggiungi-data"><span class="link" style="display:flex;align-items:center">Aggiungi un giorno, per esempio il patrono</span><input type="date" id="i-mio" aria-label="Aggiungi un giorno festivo"></span></details>
+      <div id="i-account" hidden><h2>Salvataggio online</h2><div class="stato" data-stato style="text-align:left;margin-top:4px"></div><button class="link" id="i-esci">Esci da questo telefono</button></div>
+    </div>
+    <div id="i-scheda" hidden>
+      <h1 id="s-titolo"></h1>
+      <div class="box">
+        <div class="riga"><label for="s-nome">Nome</label><input class="testo" id="s-nome" maxlength="30" autocomplete="off"></div>
+        <div class="riga"><label for="s-perc">Percentuale</label><span class="num"><input class="testo" id="s-perc" inputmode="decimal" maxlength="6" autocomplete="off">%</span></div>
+      </div>
+      <h2>A che ora vale</h2>
+      <div class="due-scelte" id="s-tutto"><button data-v="ore">Da un’ora a un’altra</button><button data-v="tutto">Tutto il giorno</button></div>
+      <div class="box" id="s-ore" style="border-top:0"></div>
+      <h2>In quali giorni</h2>
+      <div class="giorni" id="s-giorni"></div>
+      <p class="nota" id="s-nota"></p>
+      <p class="avviso" id="s-avviso" role="alert"></p>
+      <button class="salva" id="s-salva">Salva la maggiorazione</button>
+      <button class="link" id="s-annulla" style="display:block;margin:8px auto 0">Annulla</button>
+      <button class="link togli" id="s-togli">Togli questa maggiorazione</button>
+    </div>
+  </section>
+</main>
+<nav><div><button data-p="giorno" aria-current="page">Giorno</button><button data-p="riepilogo">Riepilogo</button><button data-p="impostazioni">Impostazioni</button></div></nav>
+<dialog id="dlg"><p id="dlg-t"></p><div><button id="dlg-no">Annulla</button><button id="dlg-si" class="si"></button></div></dialog>
+
+<script>
+'use strict';
+/* ===== DATI: copia su questo telefono (quella online è più sotto) =====
+   giorni: { 'AAAA-MM-GG': [ {i:'22:00', f:'06:00', p:'' , q:''} ] }   i/f = inizio e fine, p/q = pausa da/a
+   imp.magg: [ {id, nome, perc, da:'22:00', a:'06:00', giorni:[0..6], festivi:true|false, colore} ]   0 = domenica
+   imp.str: {giorno, sett} = minuti dopo cui scatta lo straordinario (null = non vale), perc */
+const CHIAVE='ore.v1';
+const VUOTO=()=>({giorni:{},imp:{magg:[],insieme:'alta',pausaPagata:false},coda:{}});
+let dati=VUOTO(), memoriaOk=true;
+try{const x=JSON.parse(localStorage.getItem(CHIAVE));if(x&&x.giorni&&x.imp)dati={coda:{},...x}}catch(e){memoriaOk=false}
+// Testo uguale per dati uguali, qualunque sia l'ordine dei campi (il database li riordina)
+const canone=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+function tieni(nuovi){try{localStorage.setItem(CHIAVE,JSON.stringify(nuovi));dati=nuovi;return true}catch(e){return false}}
+let giro=Date.now();
+// Salva sul telefono e mette in coda, per l'invio online, solo quello che è cambiato
+function scrivi(nuovi){
+  const coda={...dati.coda};
+  for(const k of new Set([...Object.keys(dati.giorni),...Object.keys(nuovi.giorni)]))
+    if(canone(dati.giorni[k]||[])!==canone(nuovi.giorni[k]||[]))coda[k]=++giro;
+  if(canone(dati.imp)!==canone(nuovi.imp))coda.imp=++giro;
+  if(!tieni({...nuovi,coda}))return false;
+  sincronizza();return true;
+}
+
+/* ===== CALCOLO ===== */
+const MIN=60000;
+const minuti=t=>{const[h,m]=t.split(':');return h*60+ +m};
+const due=n=>String(n).padStart(2,'0');
+const chiave=d=>d.getFullYear()+'-'+due(d.getMonth()+1)+'-'+due(d.getDate());
+const giornoDi=(k,piu=0)=>{const[y,m,d]=k.split('-');return new Date(+y,m-1,+d+piu)};
+// Istante vero di un orario: così il cambio dell'ora legale si conta da solo
+function istante(k,t,piu){const[y,m,d]=k.split('-'),[h,mi]=t.split(':');return new Date(+y,m-1,+d+piu,+h,+mi).getTime()}
+
+function leggiTurno(k,t){
+  if(!t.i||!t.f)return{manca:true,errore:'Scrivi sia l’entrata sia l’uscita.'};
+  if(t.i===t.f)return{errore:'Entrata e uscita sono uguali.'};
+  const notte=t.f<t.i, r={i:istante(k,t.i,0),f:istante(k,t.f,notte?1:0),notte,p:0,q:0};
+  if(t.p||t.q){
+    if(!t.p||!t.q)return{manca:true,errore:'Scrivi l’inizio e la fine della pausa, oppure toglila.'};
+    if(t.p===t.q)return{errore:'La pausa inizia e finisce alla stessa ora.'};
+    const gp=notte&&t.p<t.i?1:0, gq=gp||(notte&&t.q<t.p)?1:0;
+    r.p=istante(k,t.p,gp);r.q=istante(k,t.q,gq);
+    if(r.p<r.i||r.q>r.f||r.q<=r.p)return{errore:'La pausa è fuori dagli orari del turno.'};
+  }
+  return r;
+}
+// Festivi nazionali italiani (il 4 ottobre dal 2026). Pasqua e Pasquetta si calcolano
+const FESTIVI=[['01-01','Capodanno'],['01-06','Epifania'],['pasqua','Pasqua'],['pasquetta','Lunedì dell’Angelo'],['04-25','Liberazione'],['05-01','Festa del Lavoro'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['10-04','San Francesco'],['11-01','Ognissanti'],['12-08','Immacolata'],['12-25','Natale'],['12-26','Santo Stefano']];
+const mmgg=d=>due(d.getMonth()+1)+'-'+due(d.getDate());
+function pasqua(y){
+  const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;
+  return new Date(y,(n/31|0)-1,n%31+1);
+}
+function festivo(d,imp){
+  const q=mmgg(d),y=d.getFullYear(),f=imp.festivi||{spenti:[],miei:[]};
+  if(f.miei.includes(q))return true;
+  const p=pasqua(y),pp=new Date(y,p.getMonth(),p.getDate()+1);
+  return FESTIVI.some(([k])=>!f.spenti.includes(k)&&(k==='pasqua'?mmgg(p)===q:k==='pasquetta'?mmgg(pp)===q:k===q&&!(k==='10-04'&&y<2026)));
+}
+// Una maggiorazione 22–06 "di domenica" parte la domenica sera e finisce il lunedì mattina
+function valgono(ms,imp){
+  const d=new Date(ms),m=d.getHours()*60+d.getMinutes(),g=d.getDay(),ieri=(g+6)%7;
+  const vale=(x,g,piu)=>x.giorni.includes(g)||!!x.festivi&&festivo(new Date(d.getFullYear(),d.getMonth(),d.getDate()+piu),imp);
+  return imp.magg.filter(x=>{const da=minuti(x.da),a=minuti(x.a);
+    if(da<a)return m>=da&&m<a&&vale(x,g,0);
+    return m>=da?vale(x,g,0):m<a&&vale(x,ieri,-1)});
+}
+const straordinario=imp=>imp.str&&(imp.str.giorno||imp.str.sett)?{id:'str',nome:'Straordinario',perc:imp.str.perc,colore:'#C2377A'}:null;
+const tutteLeVoci=imp=>[...imp.magg,straordinario(imp)].filter(Boolean);
+const lunedi=k=>chiave(giornoDi(k,-((giornoDi(k).getDay()+6)%7)));
+/* Passa i turni minuto per minuto: per ogni minuto lavorato dice quali maggiorazioni valgono.
+   st = ore già fatte {g: oggi, s: in settimana}. I minuti oltre la soglia del giorno non contano
+   per quella della settimana, così la stessa ora non diventa straordinario due volte. */
+function scorri(k,turni,imp,fai,st){
+  const str=straordinario(imp);
+  st.g=0;
+  for(const t of [...turni].sort((a,b)=>a.i<b.i?-1:1)){
+    const x=leggiTurno(k,t);if(x.errore)continue;
+    for(let ms=x.i;ms<x.f;ms+=MIN){
+      if(!imp.pausaPagata&&ms>=x.p&&ms<x.q)continue;
+      let v=valgono(ms,imp);
+      if(str){
+        if(imp.str.giorno&&st.g>=imp.str.giorno||imp.str.sett&&st.s>=imp.str.sett)v.push(str);
+        else{st.g++;st.s++}
+      }
+      if(imp.insieme==='alta'&&v.length>1)v=[v.reduce((a,b)=>(b.perc||0)>(a.perc||0)?b:a)];
+      fai(ms,v);
+    }
+  }
+}
+const conto=()=>({tot:0,normali:0,per:{}});
+function segna(r,v){r.tot++;if(!v.length)r.normali++;for(const y of v)r.per[y.id]=(r.per[y.id]||0)+1}
+function calcola(k,turni,imp,giorni=dati.giorni){
+  const r={...conto(),cambioOra:0};
+  for(const t of turni){const x=leggiTurno(k,t);if(!x.errore)r.cambioOra+=new Date(x.f).getTimezoneOffset()-new Date(x.i).getTimezoneOffset()}
+  const st={g:0,s:0};
+  if(imp.str&&imp.str.sett)for(let q=lunedi(k);q<k;q=chiave(giornoDi(q,1)))scorri(q,giorni[q]||[],imp,()=>{},st);
+  scorri(k,turni,imp,(ms,v)=>segna(r,v),st);
+  return r;
+}
+/* Riepilogo da–a: ogni ora va nel giorno in cui è stata fatta. Un turno 22–06 dell'ultimo
+   del mese dà 2 ore a quel mese e 6 al successivo: per questo si guarda anche il giorno prima. */
+function riepiloga(da,a,giorni,imp){
+  const r={...conto(),giorni:{}}, inizio=giornoDi(da).getTime(), fine=giornoDi(a,1).getTime(), st={g:0,s:0};
+  // Si parte dal lunedì, per sapere quante ore della settimana erano già fatte
+  for(let k=lunedi(chiave(giornoDi(da,-1)));k<=a;k=chiave(giornoDi(k,1))){
+    if(giornoDi(k).getDay()===1)st.s=0;
+    if(!giorni[k])continue;
+    scorri(k,giorni[k],imp,(ms,v)=>{
+      if(ms<inizio||ms>=fine)return;
+      segna(r,v);
+      const d=new Date(ms),kk=chiave(d),m=d.getHours()*60+d.getMinutes(),g=r.giorni[kk]||(r.giorni[kk]={...conto(),pezzi:[]});
+      segna(g,v);
+      const tipo=v.map(y=>y.id).join(),u=g.pezzi[g.pezzi.length-1];
+      if(u&&u.tipo===tipo&&u.a===m)u.a=m+1;else g.pezzi.push({da:m,a:m+1,tipo,v});
+    },st);
+  }
+  return r;
+}
+function controlla(k,turni){
+  const tutti=[];
+  for(let n=0;n<turni.length;n++){const x=leggiTurno(k,turni[n]);if(x.errore)return{n,...x};tutti.push({...x,n})}
+  for(const piu of[-1,1]){const kk=chiave(giornoDi(k,piu));for(const t of dati.giorni[kk]||[]){const x=leggiTurno(kk,t);if(!x.errore)tutti.push({...x,altro:kk})}}
+  for(const a of tutti)for(const b of tutti)
+    if(a!==b&&a.n!==undefined&&a.i<b.f&&b.i<a.f)
+      return{n:Math.max(a.n,b.n??-1),errore:b.altro?'Si sovrappone a un turno di '+nomeGiorno(b.altro)+'.':'Due turni si sovrappongono.'};
+  return null;
+}
+
+/* ===== SCHERMATA GIORNO ===== */
+const $=id=>document.getElementById(id);
+const nomeGiorno=k=>giornoDi(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+const maiusc=s=>s[0].toUpperCase()+s.slice(1);
+const inOre=m=>Math.floor(m/60)+' h'+(m%60?' '+due(m%60):'');
+const nuovo=()=>({i:'',f:'',p:'',q:''});
+let giorno=chiave(new Date()), turni=[], salvato='', pausaAperta=new Set();
+const pieni=()=>turni.filter(t=>t.i||t.f||t.p||t.q);
+const cambiato=()=>JSON.stringify(pieni())!==salvato;
+
+function apri(k){
+  giorno=k;
+  const s=dati.giorni[k]||[];
+  salvato=JSON.stringify(s);
+  turni=s.length?s.map(t=>({...t})):[nuovo()];
+  pausaAperta=new Set(turni.filter(t=>t.p));
+  disegna();
+}
+async function vai(k){
+  if(!k||k===giorno){$('data').value=giorno;return}
+  if(cambiato()&&!await chiedi('Non hai salvato gli orari di '+nomeGiorno(giorno)+'. Li perdi se cambi giorno.','Cambia senza salvare')){$('data').value=giorno;return}
+  apri(k);
+}
+function el(tag,cl,testo){const e=document.createElement(tag);if(cl)e.className=cl;if(testo!==undefined)e.textContent=testo;return e}
+function campoOra(t,c,nome,invito='Scegli',poi=aggiorna){
+  const w=el('span','ora'),v=el('span'),i=el('input');
+  const mostra=()=>{v.textContent=t[c]||invito;w.classList.toggle('vuoto',!t[c])};
+  i.type='time';i.value=t[c];i.setAttribute('aria-label',nome);
+  i.oninput=()=>{t[c]=i.value;mostra();poi()};
+  // Sul computer la rotella non c'è: si apre il selettore del browser
+  i.onclick=()=>{if(matchMedia('(pointer:fine)').matches)try{i.showPicker()}catch(_){}};
+  mostra();w.append(v,i);return w;
+}
+function disegna(){
+  $('titolo').textContent=maiusc(nomeGiorno(giorno));
+  $('anno').textContent=giorno.slice(0,4);
+  $('data').value=giorno;
+  $('oggi').hidden=giorno===chiave(new Date());
+  $('turni').replaceChildren(...turni.map((t,n)=>{
+    const s=el('section','turno'),h=el('div','testa');
+    h.append(el('h2','','Turno '+(n+1)));
+    if(turni.length>1){const b=el('button','link','Togli turno');b.setAttribute('aria-label','Togli turno '+(n+1));b.onclick=()=>{turni.splice(n,1);disegna()};h.append(b)}
+    const box=el('div','box');
+    for(const[c,nome]of[['i','Entrata'],['f','Uscita']]){
+      const r=el('div','riga'),l=el('span','',nome);
+      if(c==='f'){const sm=el('small');sm.dataset.fine=n;l.append(sm)}
+      r.append(l,campoOra(t,c,nome+' turno '+(n+1)));box.append(r);
+    }
+    if(pausaAperta.has(t)){
+      const r=el('div','riga pausa'),d=el('span','due'),x=el('button','via','×');
+      x.setAttribute('aria-label','Togli la pausa');x.onclick=()=>{t.p=t.q='';pausaAperta.delete(t);disegna()};
+      d.append(campoOra(t,'p','Inizio pausa','Dalle'),'–',campoOra(t,'q','Fine pausa','Alle'),x);
+      r.append(el('span','','Pausa'),d);box.append(r);
+    }else{const b=el('button','riga link','Aggiungi pausa');b.onclick=()=>{pausaAperta.add(t);disegna()};box.append(b)}
+    const a=el('p','avviso');a.dataset.avviso=n;
+    s.append(h,box,a);return s;
+  }));
+  aggiorna();
+}
+function voce(nome,m,colore){const r=el('div','voce'),l=el('span'),i=el('i');i.style.background=colore;l.append(i,nome);r.append(l,el('b','',inOre(m)));return r}
+function aggiorna(){
+  $('avviso').textContent='';
+  turni.forEach((t,n)=>{
+    const x=leggiTurno(giorno,t);
+    document.querySelector(`[data-fine="${n}"]`).textContent=t.i&&t.f&&t.f<t.i?'di '+nomeGiorno(chiave(giornoDi(giorno,1))):'';
+    document.querySelector(`[data-avviso="${n}"]`).textContent=x.errore&&!x.manca?x.errore:'';
+  });
+  const r=calcola(giorno,turni,dati.imp);
+  $('totale').textContent=inOre(r.tot);
+  $('voci').replaceChildren(voce('Ore normali',r.normali,'var(--normale)'),...tutteLeVoci(dati.imp).filter(m=>r.per[m.id]).map(m=>voce(m.nome,r.per[m.id],m.colore)));
+  $('nota').textContent=r.cambioOra<0?'Quella notte cambia l’ora: il turno dura un’ora in meno.':r.cambioOra>0?'Quella notte cambia l’ora: il turno dura un’ora in più.':'';
+  const c=cambiato();
+  $('salva').disabled=!c;
+  $('salva').textContent=!c&&salvato!=='[]'?'Salvato':'Salva il giorno';
+  $('togli').hidden=salvato==='[]';
+}
+function salva(){
+  const p=pieni();
+  if(!p.length)return togliGiorno();
+  turni=p;disegna();
+  const e=controlla(giorno,p);
+  if(e){document.querySelector(`[data-avviso="${e.n}"]`).textContent=e.errore;return}
+  p.sort((a,b)=>a.i<b.i?-1:1);
+  if(!scrivi({...dati,giorni:{...dati.giorni,[giorno]:p.map(t=>({...t}))}})){$('avviso').textContent='Non riesco a salvare: la memoria del browser è piena o bloccata.';return}
+  apri(giorno);
+}
+async function togliGiorno(){
+  if(!await chiedi('Togli gli orari di '+nomeGiorno(giorno)+'? Non si possono recuperare.','Togli'))return;
+  const g={...dati.giorni};delete g[giorno];
+  if(!scrivi({...dati,giorni:g})){$('avviso').textContent='Non riesco a togliere il giorno: la memoria del browser è bloccata.';return}
+  apri(giorno);
+}
+function chiedi(testo,si,no='Annulla'){
+  $('dlg-no').textContent=no;
+  $('dlg-si').style.background=no==='Annulla'?'':'var(--ink)';   // rosso solo quando si perde qualcosa
+  $('dlg-t').textContent=testo;$('dlg-si').textContent=si;$('dlg').returnValue='';$('dlg').showModal();
+  return new Promise(ok=>{$('dlg-no').onclick=()=>$('dlg').close('');$('dlg-si').onclick=()=>$('dlg').close('si');$('dlg').onclose=()=>ok($('dlg').returnValue==='si')});
+}
+$('prima').onclick=()=>vai(chiave(giornoDi(giorno,-1)));
+$('dopo').onclick=()=>vai(chiave(giornoDi(giorno,1)));
+$('oggi').onclick=()=>vai(chiave(new Date()));
+$('data').onchange=e=>vai(e.target.value);
+$('data').onclick=e=>{try{e.target.showPicker()}catch(_){}};
+$('altro').onclick=()=>{turni.push(nuovo());disegna()};
+$('salva').onclick=salva;
+$('togli').onclick=togliGiorno;
+
+/* ===== SCHERMATA RIEPILOGO ===== */
+const MAX_GIORNI=366;
+let mese=giorno.slice(0,7), periodo=null;   // periodo = {da,a} quando non è un mese intero
+const quantiGiorni=(da,a)=>Math.round((giornoDi(a)-giornoDi(da))/864e5)+1;
+const corta=k=>giornoDi(k).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const delMese=m=>{const[y,n]=m.split('-');return{da:m+'-01',a:chiave(new Date(+y,+n,0))}};
+function campoData(c,nome){
+  const r=el('div','riga'),w=el('span','ora giorno-scelto',corta(periodo[c])),i=el('input');
+  i.type='date';i.value=periodo[c];i.setAttribute('aria-label',nome);
+  i.onchange=()=>{if(i.value)periodo[c]=i.value;riepilogo()};
+  i.onclick=()=>{if(matchMedia('(pointer:fine)').matches)try{i.showPicker()}catch(_){}};
+  w.append(i);r.append(el('span','',nome),w);return r;
+}
+function striscia(k,g){
+  const r=el('button','striscia'+(g?' piena':'')+(k===chiave(new Date())?' adesso':'')),d=giornoDi(k),n=el('span','nastro');
+  for(const p of g?g.pezzi:[]){
+    const i=el('i'),c=p.v.length?p.v.map(y=>y.colore):['var(--normale)'];
+    i.style.left=p.da/14.4+'%';i.style.width=(p.a-p.da)/14.4+'%';
+    // Se due maggiorazioni si sommano, il pezzo è diviso in fasce: una per colore
+    i.style.background=c.length<2?c[0]:`linear-gradient(${c.map((x,n)=>`${x} ${n*100/c.length}% ${(n+1)*100/c.length}%`).join()})`;
+    n.append(i);
+  }
+  r.append(el('span','g',d.toLocaleDateString('it-IT',{weekday:'short'})+' '+d.getDate()),n,el('b','',g?inOre(g.tot):''));
+  r.setAttribute('aria-label',nomeGiorno(k)+', '+(g?inOre(g.tot):'nessuna ora'));
+  r.onclick=async()=>{await vai(k);if(giorno===k)pagina('giorno')};
+  return r;
+}
+function riepilogo(){
+  const{da,a}=periodo||delMese(mese);
+  $('r-titolo').textContent=periodo?'Periodo a scelta':maiusc(giornoDi(da).toLocaleDateString('it-IT',{month:'long',year:'numeric'}));
+  $('mese-prima').style.visibility=$('mese-dopo').style.visibility=periodo?'hidden':'';
+  $('r-cambia').textContent=periodo?'Torna al mese':'Scegli un periodo';
+  $('r-scelta').hidden=!periodo;
+  $('r-scelta').replaceChildren(...periodo?[campoData('da','Dal'),campoData('a','Al')]:[]);
+  const n=quantiGiorni(da,a), errore=n<1?'La data di fine viene prima di quella di inizio.':n>MAX_GIORNI?'Scegli al massimo un anno.':'';
+  $('r-avviso').textContent=errore;
+  const r=errore?{...conto(),giorni:{}}:riepiloga(da,a,dati.giorni,dati.imp);
+  $('r-cosa').textContent=periodo?'Totale del periodo':'Totale del mese';
+  $('r-totale').textContent=inOre(r.tot);
+  $('r-voci').replaceChildren(voce('Ore normali',r.normali,'var(--normale)'),...tutteLeVoci(dati.imp).map(m=>voce(m.nome,r.per[m.id]||0,m.colore)));
+  $('r-nota').textContent=errore?'':cambiato()?'Gli orari di '+nomeGiorno(giorno)+' non sono salvati, quindi qui non ci sono.':!r.tot?'Nessun orario salvato in questi giorni.':'';
+  $('strisce').replaceChildren();
+  if(!r.tot)return;
+  const t=el('div','striscia'),tt=el('span','ore-tacche');
+  for(let h=0;h<=24;h+=3){const x=el('span','',h);x.style.left=h/.24+'%';tt.append(x)}
+  t.append(el('span'),tt,el('span'));
+  const righe=[t];let m='';
+  for(let k=da;k<=a;k=chiave(giornoDi(k,1))){
+    if(n>62&&!r.giorni[k])continue;                         // nei periodi lunghi solo i giorni lavorati
+    if(periodo&&k.slice(0,7)!==m){m=k.slice(0,7);righe.push(el('p','nota',maiusc(giornoDi(k).toLocaleDateString('it-IT',{month:'long',year:'numeric'}))))}
+    righe.push(striscia(k,r.giorni[k]));
+  }
+  $('strisce').append(...righe);
+}
+const spostaMese=n=>{const[y,m]=mese.split('-');mese=chiave(new Date(+y,m-1+n,1)).slice(0,7);riepilogo()};
+$('mese-prima').onclick=()=>spostaMese(-1);
+$('mese-dopo').onclick=()=>spostaMese(1);
+$('r-cambia').onclick=()=>{periodo=periodo?null:delMese(mese);riepilogo()};
+
+/* ===== SCHERMATA IMPOSTAZIONI ===== */
+const COLORI=['#3A338F','#EE9320','#2B7FD4','#8A5A2B','#7FA614','#A66BD4','#0B4F4A','#D9B800'];
+const SETT=[[1,'lun'],[2,'mar'],[3,'mer'],[4,'gio'],[5,'ven'],[6,'sab'],[0,'dom']];
+const scriviPerc=n=>n===null||n===undefined?'':String(n).replace('.',',');
+// '' = non scritta (null), NaN = sbagliata
+function leggiPerc(t){t=t.trim().replace(',','.');if(!t)return null;const n=/^\d+(\.\d+)?$/.test(t)?+t:NaN;return n<=500?n:NaN}
+function cambiaImp(m){
+  const ok=scrivi({...dati,imp:{...dati.imp,...m}});
+  $('i-avviso').textContent=ok?'':'Non riesco a salvare: la memoria del browser è piena o bloccata.';
+  return ok;
+}
+function scegli(id,v){$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function quando(m){
+  const g=m.giorni.length===7?['tutti i giorni']:[...SETT.filter(([n])=>m.giorni.includes(n)).map(x=>x[1]),...m.festivi?['festivi']:[]];
+  return(m.da===m.a?'Tutto il giorno':m.da+'–'+m.a)+', '+g.join(', ');
+}
+function impostazioni(){
+  $('i-elenco').hidden=false;$('i-scheda').hidden=true;
+  const imp=dati.imp;
+  $('i-magg').replaceChildren(...imp.magg.length?imp.magg.map(m=>{
+    const b=el('button','magg'),i=el('i'),n=el('span','',m.nome);i.style.background=m.colore;
+    n.append(el('small','',quando(m)));b.append(i,n,el('b','',m.perc===null?'':scriviPerc(m.perc)+'%'));b.onclick=()=>scheda(m);return b;
+  }):[el('p','magg','Non ne hai ancora. Finché non ne aggiungi una, tutte le ore sono normali.')]);
+  scegli('i-insieme',imp.insieme);scegli('i-pausa',imp.pausaPagata?'si':'no');
+  const str=imp.str||{};
+  const riga=(nome,...campi)=>{const r=el('div','riga'),c=el('span','num');c.append(...campi);r.append(el('span','',nome),c);return r};
+  const campo=(v,nome)=>{const i=el('input','testo');i.value=v;i.inputMode='numeric';i.maxLength=3;i.autocomplete='off';i.setAttribute('aria-label',nome);i.onchange=salvaStr;return i};
+  const ore=c=>str[c]?[Math.floor(str[c]/60),str[c]%60||'']:['',''];
+  const[gh,gm]=ore('giorno'),[sh,sm]=ore('sett');
+  const f=[campo(gh,'Ore al giorno'),campo(gm,'Minuti al giorno'),campo(sh,'Ore alla settimana'),campo(sm,'Minuti alla settimana'),campo(scriviPerc(str.perc),'Percentuale dello straordinario')];
+  f[4].inputMode='decimal';f[4].maxLength=6;
+  $('i-str').replaceChildren(riga('Al giorno, dopo',f[0],'h',f[1],'min'),riga('A settimana, dopo',f[2],'h',f[3],'min'),riga('Percentuale',f[4],'%'));
+  function salvaStr(){
+    const n=f.slice(0,4).map(x=>x.value.trim()===''?0:/^\d+$/.test(x.value.trim())?+x.value:NaN),p=leggiPerc(f[4].value),g=n[0]*60+n[1],s=n[2]*60+n[3];
+    if(!(n[1]<60&&n[3]<60&&g<=1440&&s<=10080)||Number.isNaN(p)){$('i-avviso').textContent='Straordinario non salvato: controlla i numeri. I minuti vanno da 0 a 59.';$('i-avviso').scrollIntoView({block:'center'});return}
+    cambiaImp({str:{giorno:g||null,sett:s||null,perc:p}});avvisaPerc();
+  }
+  avvisaPerc();festivi();
+}
+function avvisaPerc(){
+  const v=tutteLeVoci(dati.imp),senza=v.filter(m=>m.perc===null||m.perc===undefined);
+  $('i-manca').textContent=dati.imp.insieme==='somma'?'L’ora compare in tutte e due le voci, ma nel totale una volta sola.':v.length>1&&senza.length?'Manca la percentuale di '+senza.map(m=>m.nome).join(', ')+'. Finché non la scrivi, se cade insieme a un’altra conta l’altra.':'L’ora va solo nella voce con la percentuale più alta.';
+}
+function festivi(){
+  const f=dati.imp.festivi||{spenti:[],miei:[]}, y=new Date().getFullYear(), p=pasqua(y);
+  const data=d=>d.toLocaleDateString('it-IT',{day:'numeric',month:'long'}), da=q=>giornoDi('2024-'+q);
+  $('i-fest').replaceChildren(...FESTIVI.map(([k,nome])=>{
+    const l=el('label','spunta'),c=el('input');c.type='checkbox';c.checked=!f.spenti.includes(k);
+    c.onchange=()=>{cambiaImp({festivi:{...f,spenti:c.checked?f.spenti.filter(x=>x!==k):[...f.spenti,k]}});festivi()};
+    l.append(c,nome,el('small','',k==='pasqua'?data(p):k==='pasquetta'?data(new Date(y,p.getMonth(),p.getDate()+1)):data(da(k))));return l;
+  }),...f.miei.map(q=>{
+    const r=el('div','spunta',data(da(q))),b=el('button','link','Togli');b.setAttribute('aria-label','Togli '+data(da(q)));
+    b.onclick=()=>{cambiaImp({festivi:{...f,miei:f.miei.filter(x=>x!==q)}});festivi()};r.append(b);return r;
+  }));
+}
+$('i-mio').onclick=e=>{if(matchMedia('(pointer:fine)').matches)try{e.target.showPicker()}catch(_){}};
+$('i-mio').onchange=e=>{
+  const q=e.target.value.slice(5),f=dati.imp.festivi||{spenti:[],miei:[]};e.target.value='';
+  if(q&&!f.miei.includes(q)){cambiaImp({festivi:{...f,miei:[...f.miei,q].sort()}});festivi()}
+};
+$('i-insieme').onclick=e=>{const v=e.target.dataset.v;if(v&&cambiaImp({insieme:v})){scegli('i-insieme',v);avvisaPerc()}};
+$('i-pausa').onclick=e=>{const v=e.target.dataset.v;if(v&&cambiaImp({pausaPagata:v==='si'}))scegli('i-pausa',v)};
+$('i-nuova').onclick=()=>scheda(null);
+
+function scheda(m){
+  const b=m?{...m,giorni:[...m.giorni]}:{nome:'',perc:null,da:'',a:'',giorni:[],festivi:false}; let tutto=!!m&&m.da===m.a;
+  if(tutto)b.da=b.a='';
+  $('i-elenco').hidden=true;$('i-scheda').hidden=false;$('s-avviso').textContent='';
+  $('s-titolo').textContent=m?'Cambia maggiorazione':'Nuova maggiorazione';
+  $('s-nome').value=b.nome;$('s-perc').value=scriviPerc(b.perc);$('s-togli').hidden=!m;
+  const nota=()=>{$('s-avviso').textContent='';$('s-nota').textContent=(!tutto&&b.da&&b.a&&b.a<b.da&&b.giorni.length<7?'Vale dal giorno in cui inizia: le '+b.da+' di domenica finiscono alle '+b.a+' di lunedì. ':'')+(m?'La modifica cambia anche i mesi passati, perché il conto si rifà ogni volta.':'')};
+  const mostra=()=>{
+    scegli('s-tutto',tutto?'tutto':'ore');$('s-ore').hidden=tutto;
+    $('s-ore').replaceChildren(...[['da','Dalle'],['a','Alle']].map(([c,n])=>{const r=el('div','riga');r.append(el('span','',n),campoOra(b,c,n,'Scegli',nota));return r}));
+    const premi=(x,si,fai)=>{x.setAttribute('aria-pressed',si);x.onclick=()=>{fai();mostra()};return x};
+    $('s-giorni').replaceChildren(...SETT.map(([n,t])=>premi(el('button','',t),b.giorni.includes(n),()=>{b.giorni=b.giorni.includes(n)?b.giorni.filter(x=>x!==n):[...b.giorni,n]})),premi(el('button','fest','Giorni festivi'),!!b.festivi,()=>{b.festivi=!b.festivi}));
+    nota();
+  };
+  $('s-tutto').onclick=e=>{if(e.target.dataset.v){tutto=e.target.dataset.v==='tutto';mostra()}};
+  $('s-annulla').onclick=impostazioni;
+  $('s-togli').onclick=async()=>{if(await chiedi('Togli “'+m.nome+'”? Le sue ore tornano normali, anche nei mesi passati.','Togli')&&cambiaImp({magg:dati.imp.magg.filter(x=>x.id!==m.id)}))impostazioni()};
+  $('s-salva').onclick=()=>{
+    const nome=$('s-nome').value.trim(),perc=leggiPerc($('s-perc').value);
+    const e=!nome?'Scrivi un nome.':dati.imp.magg.some(x=>x.nome.toLowerCase()===nome.toLowerCase()&&x.id!==b.id)?'C’è già una maggiorazione con questo nome.':Number.isNaN(perc)?'La percentuale deve essere un numero, per esempio 12 o 12,5.':!tutto&&(!b.da||!b.a)?'Scegli da che ora a che ora vale.':!tutto&&b.da===b.a?'Le due ore sono uguali: se vale sempre, scegli Tutto il giorno.':!b.giorni.length&&!b.festivi?'Scegli almeno un giorno.':'';
+    $('s-avviso').textContent=e;if(e)return;
+    const usati=dati.imp.magg.map(x=>x.colore);
+    const nuova={...b,nome,perc,da:tutto?'00:00':b.da,a:tutto?'00:00':b.a,id:b.id||'m'+Date.now(),colore:b.colore||COLORI.find(c=>!usati.includes(c))||COLORI[usati.length%COLORI.length]};
+    if(cambiaImp({magg:m?dati.imp.magg.map(x=>x.id===m.id?nuova:x):[...dati.imp.magg,nuova]})){impostazioni();scrollTo(0,0)}
+    else $('s-avviso').textContent='Non riesco a salvare: la memoria del browser è piena o bloccata.';
+  };
+  mostra();scrollTo(0,0);
+}
+
+function pagina(p){
+  document.querySelector('nav').hidden=p==='ingresso';
+  document.querySelectorAll('nav button').forEach(x=>x.dataset.p===p?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  for(const q of['ingresso','giorno','riepilogo','impostazioni'])$('p-'+q).hidden=q!==p;
+  if(p==='riepilogo')riepilogo();
+  if(p==='impostazioni')impostazioni();
+  if(p==='giorno')aggiorna();
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.p==='riepilogo'&&!periodo)mese=giorno.slice(0,7);pagina(b.dataset.p)});
+
+/* ===== SALVATAGGIO ONLINE (Supabase, senza librerie) =====
+   Indirizzo e chiave "publishable" sono pubblici per natura: da soli non aprono niente, perché le
+   regole nel database (sql/01-ore.sql) mostrano a ognuno solo le sue righe. MAI mettere qui la chiave "secret".
+   Finché sono vuoti, l'app lavora solo sul telefono. */
+const CLOUD_URL='https://ifptmfihhvjudqpjboly.supabase.co';   // progetto "calcio", in comune con l'app Calcio
+const CLOUD_CHIAVE='sb_publishable_Q5DEiN5DzT3p2YQLPeQ9sw_6XWXD2Oo';
+const CLOUD_EMAIL='ore@gpnlab.com';   // nome tecnico dell'unico account: si vede nel codice, quindi la password deve essere lunga
+const CLOUD=CLOUD_URL&&CLOUD_CHIAVE&&location.search!=='?esempio'?CLOUD_URL.replace(/\/+$/,''):'';
+const CH_SESSIONE='ore.sessione';
+let sessione=null, inCorso=false, ancora=false, ultima=0, guasto='', rinnovo=null;
+try{sessione=CLOUD?JSON.parse(localStorage.getItem(CH_SESSIONE)):null}catch(e){}
+function tieniSessione(x){sessione=x;try{x?localStorage.setItem(CH_SESSIONE,JSON.stringify(x)):localStorage.removeItem(CH_SESSIONE)}catch(e){}}
+
+async function chiama(via,metodo,corpo,gettone,extra){
+  const taglio=new AbortController(),t=setTimeout(()=>taglio.abort(),15000);
+  try{
+    const r=await fetch(CLOUD+via,{method:metodo,signal:taglio.signal,cache:'no-store',headers:{apikey:CLOUD_CHIAVE,'Content-Type':'application/json',...gettone?{Authorization:'Bearer '+gettone}:{},...extra},body:corpo?JSON.stringify(corpo):undefined});
+    const testo=await r.text();
+    if(!r.ok)throw Object.assign(new Error('risposta '+r.status),{stato:r.status});
+    return testo?JSON.parse(testo):null;
+  }finally{clearTimeout(t)}
+}
+const daRisposta=r=>({a:r.access_token,r:r.refresh_token,scade:Date.now()+r.expires_in*1000,uid:r.user.id,email:r.user.email});
+async function gettone(s){
+  if(s.scade-Date.now()>60000)return s.a;
+  if(!rinnovo)rinnovo=(async()=>{
+    try{const n=daRisposta(await chiama('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.r}));if(sessione===s)tieniSessione(n);return n.a}
+    catch(e){if([400,401,403].includes(e.stato)&&sessione===s)tieniSessione({...s,fuori:true});throw e}
+    finally{rinnovo=null}
+  })();
+  return rinnovo;
+}
+async function scarica(s){
+  const tutte=[];
+  for(;;){
+    const p=await chiama('/rest/v1/ore?select=chiave,valore&order=chiave&limit=1000&offset='+tutte.length,'GET',null,await gettone(sessione||s));
+    tutte.push(...p);if(p.length<1000)break;
+  }
+  return Object.fromEntries(tutte.map(x=>[x.chiave,x.chiave==='imp'?x.valore:x.valore.map(t=>({i:t.i,f:t.f,p:t.p||'',q:t.q||''}))]));
+}
+// Quello che arriva da online entra sul telefono, tranne ciò che qui è cambiato e non è ancora partito
+function unisci(online){
+  const giorni={...dati.giorni};let imp=dati.imp;
+  for(const[k,v]of Object.entries(online)){
+    if(dati.coda[k])continue;
+    if(k==='imp')imp=v;else if(v.length)giorni[k]=v;else delete giorni[k];
+  }
+  const oggi=canone(dati.giorni[giorno]||[])!==canone(giorni[giorno]||[]),altro=oggi||canone([dati.giorni,dati.imp])!==canone([giorni,imp]);
+  if(!altro)return;
+  const pulito=!cambiato();
+  if(!tieni({...dati,giorni,imp}))throw new Error('memoria');
+  if(oggi&&pulito)apri(giorno);
+  if(!$('p-giorno').hidden)aggiorna();
+  if(!$('p-riepilogo').hidden)riepilogo();
+  if(!$('p-impostazioni').hidden&&$('i-scheda').hidden)impostazioni();
+}
+async function sincronizza(){
+  if(!CLOUD||!sessione||sessione.fuori)return mostraStato();
+  if(inCorso){ancora=true;return}
+  inCorso=true;mostraStato();
+  const uid=sessione.uid,mio=()=>{if(!sessione||sessione.uid!==uid)throw new Error('uscito')};
+  try{
+    do{
+      ancora=false;
+      const parte={...dati.coda},k=Object.keys(parte);
+      for(let n=0;n<k.length;n+=200){
+        const righe=k.slice(n,n+200).map(x=>({user_id:uid,chiave:x,valore:x==='imp'?dati.imp:dati.giorni[x]||[]}));
+        await chiama('/rest/v1/ore?on_conflict=user_id,chiave','POST',righe,await gettone(sessione),{Prefer:'resolution=merge-duplicates,return=minimal'});mio();
+      }
+      const coda={...dati.coda};for(const x of k)if(coda[x]===parte[x])delete coda[x];
+      if(k.length)tieni({...dati,coda});
+      const online=await scarica(sessione);mio();unisci(online);
+    }while(ancora);
+    ultima=Date.now();guasto='';
+  }catch(e){
+    guasto=e.stato?'Il salvataggio online non funziona (errore '+e.stato+').':'Non riesco a collegarmi.';
+    if(e.stato===401&&sessione)sessione.scade=0;      // al prossimo giro chiede un permesso nuovo
+  }finally{inCorso=false;mostraStato()}
+}
+function mostraStato(){
+  if(!CLOUD)return;
+  const n=Object.keys(dati.coda).length,resta=n===1?' Una modifica è solo su questo telefono.':n?' '+n+' modifiche sono solo su questo telefono.':'';
+  const testo=!sessione?'':sessione.fuori?'Devi rientrare per salvare online.'+resta:inCorso&&n?'Salvo online…':guasto?guasto+(resta||' Gli orari sul telefono ci sono.')+' Riprovo da solo.':ultima?'Salvato online alle '+new Date(ultima).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Mi collego…';
+  document.querySelectorAll('[data-stato]').forEach(d=>{
+    if(d.dataset.testo===testo)return;d.dataset.testo=testo;d.textContent=testo;
+    if(sessione&&sessione.fuori){const b=el('button','link','Rientra');b.onclick=()=>ingresso(true);d.append(b)}
+  });
+  $('i-account').hidden=!sessione;
+}
+function ingresso(rientro){$('in-avviso').textContent='';$('in-pw').value='';$('in-email').value=CLOUD_EMAIL;$('in-dopo').hidden=!rientro;pagina('ingresso')}
+$('in-dopo').onclick=()=>pagina('giorno');
+$('p-ingresso').onsubmit=async e=>{
+  e.preventDefault();
+  const b=$('in-entra'),avviso=t=>$('in-avviso').textContent=t,vecchia=sessione;
+  b.disabled=true;b.textContent='Entro…';avviso('');
+  try{
+    const s=daRisposta(await chiama('/auth/v1/token?grant_type=password','POST',{email:CLOUD_EMAIL,password:$('in-pw').value}));
+    if(vecchia&&vecchia.uid!==s.uid){avviso('Questo telefono ha gli orari di un altro account. Prima esci da quello, in Impostazioni.');return}
+    if(!vecchia){
+      // Primo ingresso: gli orari già segnati qui si uniscono a quelli online, senza perderne nessuno di nascosto
+      const online=await scarica(s),qui={...dati.giorni};
+      if(canone(dati.imp)!==canone(VUOTO().imp))qui.imp=dati.imp;
+      const diversi=Object.keys(qui).filter(k=>online[k]&&canone(online[k])!==canone(qui[k])),coda={};
+      let mieiVincono=false;
+      if(diversi.length)mieiVincono=await chiedi('Questo telefono e la copia online sono diversi in '+diversi.length+(diversi.length===1?' punto':' punti')+' ('+diversi.slice(0,3).map(k=>k==='imp'?'impostazioni':nomeGiorno(k)).join(', ')+(diversi.length>3?'…':'')+'). Quali tengo?','Quelli di qui','Quelli online');
+      for(const k of Object.keys(qui))if(!online[k]||mieiVincono&&diversi.includes(k))coda[k]=++giro;
+      if(!tieni({...dati,coda}))throw new Error('memoria');
+    }
+    tieniSessione(s);$('in-pw').value='';guasto='';pagina('giorno');sincronizza();
+  }catch(x){
+    avviso(x.stato===400||x.stato===401?'Password sbagliata.':x.stato===429?'Troppi tentativi. Aspetta qualche minuto e riprova.':x.stato?'Il server ha risposto con un errore ('+x.stato+').':x.message==='memoria'?'La memoria del browser è piena o bloccata.':'Non riesco a collegarmi. Controlla la linea e riprova.');
+  }finally{b.disabled=false;b.textContent='Entra'}
+};
+$('i-esci').onclick=async()=>{
+  await sincronizza();
+  const n=Object.keys(dati.coda).length;
+  if(!await chiedi(n?'Attenzione: '+(n===1?'una modifica non è':n+' modifiche non sono')+' ancora online. Se esci si perde per sempre.':'Esci da questo telefono? Qui gli orari spariscono, online restano.',n?'Esci e perdi':'Esci'))return;
+  const s=sessione;tieniSessione(null);
+  if(!tieni(VUOTO()))localStorage.removeItem(CHIAVE);
+  ultima=0;guasto='';apri(chiave(new Date()));mostraStato();ingresso(false);
+  if(s&&!s.fuori)chiama('/auth/v1/logout?scope=local','POST',null,s.a).catch(()=>{});
+};
+addEventListener('online',()=>sincronizza());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizza()});
+setInterval(()=>{if(!document.hidden&&(guasto||Object.keys(dati.coda).length))sincronizza()},60000);
+
+apri(giorno);
+if(CLOUD){if(sessione)sincronizza();else ingresso(false)}
+if(!memoriaOk)$('avviso').textContent='La memoria del browser è bloccata: gli orari non si salvano.';
+</script>
+</body>
+</html>
